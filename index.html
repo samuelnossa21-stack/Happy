@@ -1,266 +1,720 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>¡Feliz Cumpleaños - Cartas Animadas!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Primera Navidad Juntos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
     <style>
-        @page {
-            size: A4;
-            margin: 15mm;
-            background-color: #f0f4f8;
+        /* Configuración de fuentes y variables de color */
+        :root {
+            --color-gold: #D4AF37;
+            --color-gold-light: #F3E5AB;
+            --color-wine: #3B0B14;
+            --color-forest: #0C1F17;
+            --color-night: #0A0E17;
+            --color-cream: #FFF8E7;
         }
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
+
         body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            color: #243b53;
-            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(180deg, var(--color-night) 0%, var(--color-forest) 45%, var(--color-wine) 100%);
+            color: var(--color-cream);
             overflow-x: hidden;
+            scroll-behavior: smooth;
         }
-        
-        /* Fondo con stickers */
-        .bg-stickers {
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Lienzo de nieve y fuegos artificiales */
+        #bg-canvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: -1;
-            overflow: hidden;
-            opacity: 0.1;
-            font-size: 35px;
-            line-height: 2;
-            user-select: none;
             pointer-events: none;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-around;
-            align-content: space-around;
+            z-index: 1;
         }
 
-        .wrapper {
-            width: 100%;
-            max-width: 500px;
-            padding: 20px;
-            text-align: center;
-        }
-
-        h1 {
-            color: #1d4ed8;
-            font-size: 24px;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            color: #64748b;
-            font-size: 14px;
-            margin-bottom: 30px;
-        }
-
-        /* Contenedor de las cartas */
-        .card-container {
-            position: relative;
-            width: 100%;
-            height: 340px;
-            perspective: 1000px;
-            cursor: pointer;
-        }
-
-        .carta-item {
-            position: absolute;
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 35px 30px;
-            box-shadow: 0 10px 25px rgba(16, 42, 67, 0.12);
-            border-top: 6px solid #3b82f6;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            text-align: left;
-            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1), opacity 0.6s ease;
-            backface-visibility: hidden;
-            user-select: none;
-        }
-
-        .carta-item h2 {
-            color: #1e3a8a;
-            font-size: 18px;
-            margin-top: 0;
-            margin-bottom: 15px;
-            border-bottom: 2px solid #eff6ff;
-            padding-bottom: 8px;
-        }
-
-        .carta-item p {
-            font-size: 15px;
-            line-height: 1.6;
-            color: #334155;
-            margin: 0;
-        }
-
-        .carta-footer {
-            text-align: right;
-            font-size: 12px;
-            color: #94a3b8;
-            font-style: italic;
-        }
-
-        /* Estados de animación para pasar cartas */
-        .carta-item.hidden-left {
-            transform: translateX(-120%) rotate(-10deg) scale(0.9);
-            opacity: 0;
             pointer-events: none;
+            z-index: 50;
         }
 
-        .carta-item.active {
-            transform: translateX(0) rotate(0deg) scale(1);
-            opacity: 1;
+        .content-layer {
+            position: relative;
             z-index: 10;
         }
 
-        .carta-item.next {
-            transform: translateY(15px) scale(0.95);
-            opacity: 0.6;
-            z-index: 5;
+        /* Efecto de brillo dorado */
+        .gold-text {
+            background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
-        .controls {
-            margin-top: 30px;
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            align-items: center;
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
         }
 
-        button {
-            background-color: #3b82f6;
-            color: white;
-            border: none;
-            padding: 10px 22px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 8px;
+        .gold-glow:hover {
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+        }
+
+        /* Animación de luces del árbol */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.4; transform: scale(0.9); filter: drop-shadow(0 0 2px #F3E5AB); }
+            50% { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 0 10px #FFD700); }
+        }
+
+        .light-bulb {
+            animation: twinkle infinite alternate ease-in-out;
+        }
+
+        /* Esferas interactivas */
+        .ornament {
             cursor: pointer;
-            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
-            transition: background 0.2s, transform 0.1s;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+        }
+        .ornament:hover {
+            transform: scale(1.25);
+            filter: drop-shadow(0 0 12px rgba(243, 229, 171, 0.9));
         }
 
-        button:active {
-            transform: scale(0.95);
+        /* Estilos del Sobre Interactivo */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+        .envelope {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 290px;
+            background: #6B1422;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .envelope:hover {
+            transform: translateY(-4px);
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 220px solid transparent;
+            border-right: 220px solid transparent;
+            border-top: 160px solid #8A1C2E;
+            transform-origin: top;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+        @media (max-width: 480px) {
+            .envelope { max-width: 320px; height: 220px; }
+            .envelope-flap {
+                border-left: 160px solid transparent;
+                border-right: 160px solid transparent;
+                border-top: 120px solid #8A1C2E;
+            }
+            .envelope-pocket {
+                border-left: 160px solid #520D18 !important;
+                border-right: 160px solid #520D18 !important;
+                border-bottom: 125px solid #4A0B15 !important;
+                border-top: 95px solid transparent !important;
+            }
+        }
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 220px solid #520D18;
+            border-right: 220px solid #520D18;
+            border-bottom: 165px solid #4A0B15;
+            border-top: 125px solid transparent;
+            border-radius: 0 0 12px 12px;
+            z-index: 3;
+        }
+        .wax-seal {
+            position: absolute;
+            top: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 54px;
+            height: 54px;
+            background: radial-gradient(circle at 30% 30%, #E5C158, #9E7718);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        @media (max-width: 480px) {
+            .wax-seal { top: 94px; width: 46px; height: 46px; }
+        }
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope.open .wax-seal {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-50%) scale(0.5);
         }
 
-        button:hover {
-            background-color: #2563eb;
+        /* Tarjetas Flip (Razones) */
+        .flip-card {
+            perspective: 1000px;
+            height: 220px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .flip-card-front {
+            background: rgba(255, 248, 231, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+        .flip-card-back {
+            background: linear-gradient(135deg, rgba(107, 20, 34, 0.92), rgba(20, 48, 36, 0.95));
+            border: 1px solid rgba(212, 175, 55, 0.8);
+            transform: rotateY(180deg);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.25);
         }
 
-        .counter {
-            font-weight: bold;
-            color: #475569;
-            font-size: 14px;
+        /* Animación de entrada suave */
+        .fade-in-up {
+            animation: fadeInUp 1.2s ease forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body>
+<body class="antialiased selection:bg-amber-600/40 selection:text-amber-100">
 
-    <div class="bg-stickers">
-        🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 
-        🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 
-        🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 
-        🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 
-        🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 
-        🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 🥳 
-    </div>
+    <!-- Canvas de Nieve -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- Canvas de Fuegos Artificiales -->
+    <canvas id="fireworks-canvas"></canvas>
 
-    <div class="wrapper">
-        <h1>¡Sorpresa de Cumpleaños! 🎉</h1>
-        <div class="subtitle">Toca la carta o el botón para pasar a la siguiente</div>
-
-        <div class="card-container" id="cardContainer" onclick="siguienteCarta()">
-            
-            <!-- Carta 1 -->
-            <div class="carta-item active" id="carta-0">
-                <h2>Parte 1 / 4</h2>
-                <p>¡Feliz Cumpleaños, Vamoooo! 🎉<br><br>Una pequeña parte de mi esfuerzo y de mi ser en estas líneas.</p>
-                <div class="carta-footer">Toca para abrir la siguiente ➔</div>
+    <div class="content-layer">
+        <!-- 1. SECCIÓN PRINCIPAL (HERO) -->
+        <header class="min-h-screen flex flex-col items-center justify-center text-center px-4 py-16 relative">
+            <div class="max-w-3xl mx-auto fade-in-up">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-200 text-xs sm:text-sm tracking-widest uppercase mb-6">
+                    <span>✦</span> 24 de Diciembre <span>✦</span>
+                </div>
+                <h1 class="font-script text-6xl sm:text-7xl md:text-8xl gold-text leading-tight mb-4 py-2">
+                    Nuestra Primera Navidad Juntos
+                </h1>
+                <p class="font-serif-elegant italic text-lg sm:text-2xl text-amber-100/90 max-w-2xl mx-auto mb-10 leading-relaxed">
+                    "Entre todas las luces de diciembre, ninguna brilla tanto como tu sonrisa. Gracias por hacer de este año el más bonito de mi vida, mi amor."
+                </p>
+                <a href="#carta" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 text-stone-950 font-semibold text-base sm:text-lg shadow-lg gold-glow transition-all duration-300 hover:scale-105">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path>
+                    </svg>
+                    Abrir mi regalo para ti
+                </a>
             </div>
 
-            <!-- Carta 2 -->
-            <div class="carta-item next" id="carta-1">
-                <h2>Parte 2 / 4</h2>
-                <p>Es difícil meter todo en una carta, pero lo principal es desearte que te la pases increíble hoy y siempre. Gracias por ser esa persona tan pro, la mejor personera y alguien verdaderamente espectacular.</p>
-                <div class="carta-footer">Toca para abrir la siguiente ➔</div>
+            <!-- Indicador de scroll -->
+            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce text-amber-200/70">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </header>
+
+        <!-- 2. CARTA INTERACTIVA EN SOBRE NAVIDEÑO -->
+        <section id="carta" class="py-20 px-4 max-w-4xl mx-auto text-center">
+            <h2 class="font-serif-elegant text-3xl sm:text-5xl gold-text mb-3">Una Carta Para Ti</h2>
+            <p class="text-amber-100/80 text-sm sm:text-base mb-12">Toca el sobre con el sello dorado para leer lo que guardo en mi corazón.</p>
+
+            <div class="envelope-wrapper mb-8">
+                <div id="envelope" class="envelope" onclick="toggleEnvelope()" role="button" aria-label="Abrir sobre con carta de Navidad">
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-pocket"></div>
+                    <div class="wax-seal">
+                        <span class="text-stone-900 text-2xl">❤</span>
+                    </div>
+                    <div class="absolute bottom-6 left-0 right-0 z-10 text-amber-200/90 font-script text-2xl sm:text-3xl pointer-events-none">
+                        Para mi mujer hermosa
+                    </div>
+                </div>
             </div>
 
-            <!-- Carta 3 -->
-            <div class="carta-item next" id="carta-2">
-                <h2>Parte 3 / 4</h2>
-                <p><strong>Gracias por tanto:</strong><br>Por alegrarme los días y por ayudarme cuando lo necesité.</p>
-                <div class="carta-footer">Toca para abrir la siguiente ➔</div>
+            <!-- Modal / Contenedor de la Carta Abierta -->
+            <div id="letter-content" class="hidden max-w-2xl mx-auto mt-8 p-6 sm:p-10 rounded-2xl bg-[#FFF8E7] text-stone-800 shadow-2xl border-2 border-amber-500/60 text-left relative transition-all duration-700">
+                <div class="absolute top-3 right-3 text-amber-600/40 text-3xl">❄</div>
+                <div class="absolute bottom-3 left-3 text-amber-600/40 text-3xl">❄</div>
+                
+                <p class="font-script text-4xl text-[#6B1422] mb-4">Mi vida,</p>
+                
+                <div class="space-y-4 font-serif-elegant text-base sm:text-lg leading-relaxed text-stone-700">
+                    <p>
+                        Hoy celebramos nuestra primera Navidad juntos y no puedo evitar sentir el corazón lleno de gratitud. Si me hubieran preguntado hace un tiempo cuál sería mi deseo ideal para estas fechas, jamás habría imaginado algo tan hermoso como tenerte aquí, a mi lado, compartiendo esta magia.
+                    </p>
+                    <p>
+                        Gracias por cada risa compartida, por tu paciencia, por tus abrazos que se sienten como hogar y por convertir los días sencillos en recuerdos inolvidables. A tu lado entendí que el verdadero espíritu de la Navidad no está en los regalos bajo el árbol, sino en la calidez de tu mano sosteniendo la mía.
+                    </p>
+                    <p>
+                        Para el año que viene, mi único deseo es seguir construyendo momentos contigo, apoyarte en cada uno de tus sueños, celebrar tus logros y amarte cada día un poquito más. Eres mi persona favorita y la mejor historia que me ha tocado vivir.
+                    </p>
+                </div>
+
+                <div class="mt-8 text-right">
+                    <p class="font-serif-elegant italic text-stone-600">Con todo mi amor,</p>
+                    <p class="font-script text-3xl text-[#6B1422] mt-1">Tu compañero de vida</p>
+                </div>
+
+                <div class="mt-6 text-center">
+                    <button onclick="toggleEnvelope()" class="px-5 py-2 rounded-full bg-[#6B1422] text-amber-100 text-sm hover:bg-[#8A1C2E] transition">
+                        Guardar la carta en el sobre
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. RAZONES POR LAS QUE ERES MI MEJOR REGALO (FLIP CARDS) -->
+        <section class="py-20 px-4 max-w-6xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="font-serif-elegant text-3xl sm:text-5xl gold-text mb-3">Por Qué Eres Mi Mejor Regalo</h2>
+                <p class="text-amber-100/80 text-sm sm:text-base">Toca cada tarjeta para descubrir el mensaje oculto.</p>
             </div>
 
-            <!-- Carta 4 -->
-            <div class="carta-item next" id="carta-3">
-                <h2>Parte 4 / 4</h2>
-                <p>No olvides lo increíble, crack, ídola, máster, máquina y genia que eres.<br><br>¡Y por si no nos vemos, buenos días, buenas tardes y buenas noches! ✨</p>
-                <div class="carta-footer">¡Fin de la cartica! 🥳</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Tarjeta 1 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="text-4xl mb-4">✨</span>
+                            <h3 class="font-serif-elegant text-xl text-amber-200">Tu Luz</h3>
+                            <p class="text-xs text-amber-100/60 mt-2 uppercase tracking-widest">Toca para voltear</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-serif-elegant italic text-amber-50 text-base sm:text-lg leading-relaxed">
+                                "Porque llegaste a mi vida para iluminar hasta los días más grises con tu alegría y tu forma tan única de ver el mundo."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 2 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="text-4xl mb-4">🤍</span>
+                            <h3 class="font-serif-elegant text-xl text-amber-200">Tu Corazón</h3>
+                            <p class="text-xs text-amber-100/60 mt-2 uppercase tracking-widest">Toca para voltear</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-serif-elegant italic text-amber-50 text-base sm:text-lg leading-relaxed">
+                                "Porque eres noble, dulce y genuina. Admiro profundamente la bondad que entregas a quienes tienes cerca, mi amor."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 3 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="text-4xl mb-4">🏡</span>
+                            <h3 class="font-serif-elegant text-xl text-amber-200">Nuestro Hogar</h3>
+                            <p class="text-xs text-amber-100/60 mt-2 uppercase tracking-widest">Toca para voltear</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-serif-elegant italic text-amber-50 text-base sm:text-lg leading-relaxed">
+                                "Porque un hogar no es un lugar en el mapa; mi hogar es cualquier sitio donde pueda abrazarte y escuchar tu voz."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 4 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="text-4xl mb-4">😊</span>
+                            <h3 class="font-serif-elegant text-xl text-amber-200">Tu Sonrisa</h3>
+                            <p class="text-xs text-amber-100/60 mt-2 uppercase tracking-widest">Toca para voltear</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-serif-elegant italic text-amber-50 text-base sm:text-lg leading-relaxed">
+                                "Porque cuando sonríes se me detiene el tiempo. Hacerte reír se ha convertido en mi pasatiempo favorito."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 5 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="text-4xl mb-4">🌟</span>
+                            <h3 class="font-serif-elegant text-xl text-amber-200">Tu Compañía</h3>
+                            <p class="text-xs text-amber-100/60 mt-2 uppercase tracking-widest">Toca para voltear</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-serif-elegant italic text-amber-50 text-base sm:text-lg leading-relaxed">
+                                "Porque contigo hasta el silencio es cómodo y cualquier plan sencillo se transforma en una aventura especial."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta 6 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="text-4xl mb-4">🎁</span>
+                            <h3 class="font-serif-elegant text-xl text-amber-200">Nuestro Futuro</h3>
+                            <p class="text-xs text-amber-100/60 mt-2 uppercase tracking-widest">Toca para voltear</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-serif-elegant italic text-amber-50 text-base sm:text-lg leading-relaxed">
+                                "Porque esta es apenas la primera de muchas Navidades que quiero celebrar abrazado a ti, mi vida."
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </section>
 
-        </div>
+        <!-- 4. ÁRBOL DE NAVIDAD INTERACTIVO -->
+        <section class="py-20 px-4 max-w-4xl mx-auto text-center">
+            <h2 class="font-serif-elegant text-3xl sm:text-5xl gold-text mb-3">Nuestro Árbol de Deseos</h2>
+            <p class="text-amber-100/80 text-sm sm:text-base mb-10">Toca las esferas doradas y rojas del árbol para descubrir un deseo para esta Navidad.</p>
 
-        <div class="controls">
-            <button onclick="event.stopPropagation(); anteriorCarta()">Anterior</button>
-            <span class="counter" id="counterText">1 de 4</span>
-            <button onclick="event.stopPropagation(); siguienteCarta()">Siguiente</button>
-        </div>
+            <div class="flex flex-col md:flex-row items-center justify-center gap-10">
+                <!-- SVG del Árbol de Navidad -->
+                <div class="w-full max-w-[320px] mx-auto">
+                    <svg viewBox="0 0 300 380" class="w-full h-auto drop-shadow-2xl">
+                        <!-- Tronco -->
+                        <rect x="130" y="315" width="40" height="45" rx="4" fill="#4A2511" />
+                        
+                        <!-- Capas del árbol -->
+                        <polygon points="150,45 45,160 255,160" fill="#134E2E" />
+                        <polygon points="150,105 30,240 270,240" fill="#0F3F25" />
+                        <polygon points="150,175 15,320 285,320" fill="#0B311C" />
+
+                        <!-- Guirnaldas doradas -->
+                        <path d="M 95,120 Q 150,150 205,120" fill="none" stroke="#D4AF37" stroke-width="3" opacity="0.7" />
+                        <path d="M 65,205 Q 150,245 235,205" fill="none" stroke="#D4AF37" stroke-width="3" opacity="0.7" />
+                        <path d="M 40,285 Q 150,325 260,285" fill="none" stroke="#D4AF37" stroke-width="3" opacity="0.7" />
+
+                        <!-- Estrella en la cima -->
+                        <g class="ornament" onclick="showWish(0)">
+                            <polygon points="150,10 158,32 182,32 163,46 170,68 150,54 130,68 137,46 118,32 142,32" fill="#FFD700" stroke="#FFF8E7" stroke-width="1.5" />
+                        </g>
+
+                        <!-- Luces titilantes -->
+                        <circle class="light-bulb" style="animation-duration: 1.5s;" cx="120" cy="110" r="4" fill="#FFF8E7" />
+                        <circle class="light-bulb" style="animation-duration: 2.1s;" cx="185" cy="130" r="4" fill="#FFD700" />
+                        <circle class="light-bulb" style="animation-duration: 1.8s;" cx="90" cy="190" r="4" fill="#FFF8E7" />
+                        <circle class="light-bulb" style="animation-duration: 2.4s;" cx="150" cy="185" r="4" fill="#FFD700" />
+                        <circle class="light-bulb" style="animation-duration: 1.6s;" cx="215" cy="195" r="4" fill="#FFF8E7" />
+                        <circle class="light-bulb" style="animation-duration: 2.2s;" cx="70" cy="270" r="4" fill="#FFD700" />
+                        <circle class="light-bulb" style="animation-duration: 1.9s;" cx="130" cy="295" r="4" fill="#FFF8E7" />
+                        <circle class="light-bulb" style="animation-duration: 2.5s;" cx="235" cy="275" r="4" fill="#FFD700" />
+
+                        <!-- Esferas Interactivas -->
+                        <circle class="ornament" cx="150" cy="120" r="13" fill="#B22222" stroke="#F3E5AB" stroke-width="2" onclick="showWish(1)" />
+                        <circle class="ornament" cx="105" cy="155" r="12" fill="#D4AF37" stroke="#FFF8E7" stroke-width="2" onclick="showWish(2)" />
+                        <circle class="ornament" cx="195" cy="160" r="12" fill="#D4AF37" stroke="#FFF8E7" stroke-width="2" onclick="showWish(3)" />
+                        <circle class="ornament" cx="130" cy="220" r="14" fill="#B22222" stroke="#F3E5AB" stroke-width="2" onclick="showWish(4)" />
+                        <circle class="ornament" cx="195" cy="230" r="13" fill="#B22222" stroke="#F3E5AB" stroke-width="2" onclick="showWish(5)" />
+                        <circle class="ornament" cx="95" cy="295" r="14" fill="#D4AF37" stroke="#FFF8E7" stroke-width="2" onclick="showWish(6)" />
+                        <circle class="ornament" cx="190" cy="295" r="14" fill="#D4AF37" stroke="#FFF8E7" stroke-width="2" onclick="showWish(7)" />
+                    </svg>
+                </div>
+
+                <!-- Caja de Mensaje de la Esfera -->
+                <div class="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-black/30 backdrop-blur-md border border-amber-400/40 shadow-xl min-h-[180px] flex flex-col justify-center items-center">
+                    <span id="wish-icon" class="text-4xl mb-3">🎄</span>
+                    <h3 id="wish-title" class="font-serif-elegant text-xl text-amber-300 mb-2">Toca un adorno del árbol</h3>
+                    <p id="wish-text" class="text-amber-50/90 text-sm sm:text-base italic leading-relaxed">
+                        Cada esfera y la estrella en la cima guardan un deseo especial pensado solo para ti en esta noche mágica.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. BRINDIS Y FUEGOS ARTIFICIALES -->
+        <section class="py-24 px-4 text-center max-w-3xl mx-auto">
+            <div class="p-8 sm:p-12 rounded-3xl bg-gradient-to-b from-amber-500/10 to-black/30 border border-amber-400/30 backdrop-blur-sm">
+                <span class="text-5xl block mb-4">🥂</span>
+                <h2 class="font-script text-5xl sm:text-6xl gold-text mb-4">¡Brindemos por nosotros!</h2>
+                <p class="font-serif-elegant text-base sm:text-lg text-amber-100/90 mb-8 leading-relaxed">
+                    Por el amor que nos une, por las aventuras que nos esperan y por celebrar esta primera Navidad el uno junto al otro.
+                </p>
+                <button onclick="launchFireworksToast()" class="px-8 py-4 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 font-semibold text-lg shadow-lg gold-glow transition-all duration-300 hover:scale-105 active:scale-95">
+                    Pedir un deseo y brindar ✨
+                </button>
+                <p id="toast-message" class="mt-6 font-serif-elegant italic text-amber-200 text-lg opacity-0 transition-opacity duration-700">
+                    ¡Salud, mi amor! Que todos nuestros deseos juntos se hagan realidad. Feliz Navidad ❤️
+                </p>
+            </div>
+        </section>
+
+        <!-- Pie de página -->
+        <footer class="py-8 text-center text-amber-200/60 text-xs sm:text-sm border-t border-amber-500/10">
+            Hecho con todo mi amor para mi persona favorita · Nuestra Primera Navidad 2026
+        </footer>
     </div>
 
     <script>
-        let currentIndex = 0;
-        const totalCards = 4;
+        /* =========================================================
+           1. LÓGICA DEL SOBRE INTERACTIVO
+           ========================================================= */
+        function toggleEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter-content');
+            const isOpen = envelope.classList.contains('open');
 
-        function actualizarCartas() {
-            for (let i = 0; i < totalCards; i++) {
-                const card = document.getElementById(`carta-${i}`);
-                card.classList.remove('active', 'hidden-left', 'next');
+            if (!isOpen) {
+                envelope.classList.add('open');
+                setTimeout(() => {
+                    letter.classList.remove('hidden');
+                    letter.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 400);
+            } else {
+                letter.classList.add('hidden');
+                envelope.classList.remove('open');
+            }
+        }
 
-                if (i < currentIndex) {
-                    card.classList.add('hidden-left');
-                } else if (i === currentIndex) {
-                    card.classList.add('active');
+        /* =========================================================
+           2. LÓGICA DEL ÁRBOL DE DESEOS
+           ========================================================= */
+        const wishes = [
+            {
+                icon: "⭐",
+                title: "Mi estrella guía",
+                text: "Deseo que nunca pierdas esa luz tan hermosa que tienes y que la vida te devuelva multiplicado todo el amor que das."
+            },
+            {
+                icon: "❤️",
+                title: "Salud y amor",
+                text: "Que nunca nos falte la salud, los abrazos fuertes y el tiempo para mirar las estrellas juntos."
+            },
+            {
+                icon: "✈️",
+                title: "Viajes y aventuras",
+                text: "Deseo que el próximo año nos lleve a conocer nuevos lugares, coleccionar atardeceres y tomar mil fotos juntos."
+            },
+            {
+                icon: "☕",
+                title: "Mañanas tranquilas",
+                text: "Por muchas mañanas de café, risas sin motivo y la paz de despertar sabiendo que te tengo a mi lado."
+            },
+            {
+                icon: "🌟",
+                title: "Tus sueños cumplidos",
+                text: "Deseo estar en primera fila aplaudiendo cada una de tus metas cumplidas, porque te mereces todo lo bueno del mundo."
+            },
+            {
+                icon: "🎶",
+                title: "Alegría infinita",
+                text: "Que la música, el baile y las carcajadas sean siempre la banda sonora de nuestros días."
+            },
+            {
+                icon: "🤝",
+                title: "Un equipo invencible",
+                text: "Prometo cuidar tu corazón, escucharte siempre y caminar de tu mano en los días soleados y en los días de lluvia."
+            },
+            {
+                icon: "🎄",
+                title: "Muchas Navidades más",
+                text: "Que esta sea solo la primera de toda una vida celebrando juntos la magia de diciembre, mi amor."
+            }
+        ];
+
+        function showWish(index) {
+            const w = wishes[index];
+            document.getElementById('wish-icon').textContent = w.icon;
+            document.getElementById('wish-title').textContent = w.title;
+            document.getElementById('wish-text').textContent = w.text;
+        }
+
+        /* =========================================================
+           3. ANIMACIÓN DE NIEVE SUAVE (CANVAS)
+           ========================================================= */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+        }
+
+        function createSnowflakes() {
+            snowflakes = [];
+            const count = Math.min(window.innerWidth / 12, 90);
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    radius: Math.random() * 2.5 + 0.8,
+                    speedY: Math.random() * 1.2 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.6 + 0.2
+                });
+            }
+        }
+
+        function drawSnow() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            snowflakes.forEach(flake => {
+                bgCtx.beginPath();
+                bgCtx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(255, 248, 231, ${flake.opacity})`;
+                bgCtx.fill();
+
+                flake.y += flake.speedY;
+                flake.x += flake.speedX;
+
+                if (flake.y > bgCanvas.height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * bgCanvas.width;
+                }
+                if (flake.x > bgCanvas.width) flake.x = 0;
+                if (flake.x < 0) flake.x = bgCanvas.width;
+            });
+            requestAnimationFrame(drawSnow);
+        }
+
+        /* =========================================================
+           4. FUEGOS ARTIFICIALES DORADOS (BRINDIS)
+           ========================================================= */
+        const fwCanvas = document.getElementById('fireworks-canvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        let particles = [];
+
+        function createBurst(x, y) {
+            const colors = ['#FFD700', '#F3E5AB', '#FFF8E7', '#D4AF37', '#FFA500'];
+            for (let i = 0; i < 45; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 3 + 1.5
+                });
+            }
+        }
+
+        function animateFireworks() {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.06; // gravedad suave
+                p.alpha -= 0.014;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
                 } else {
-                    card.classList.add('next');
+                    fwCtx.beginPath();
+                    fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    fwCtx.fillStyle = p.color;
+                    fwCtx.globalAlpha = p.alpha;
+                    fwCtx.fill();
                 }
             }
-            document.getElementById('counterText').innerText = `${currentIndex + 1} de ${totalCards}`;
+            fwCtx.globalAlpha = 1;
+            requestAnimationFrame(animateFireworks);
         }
 
-        function siguienteCarta() {
-            if (currentIndex < totalCards - 1) {
-                currentIndex++;
-            } else {
-                currentIndex = 0; // Vuelve al inicio si llega al final
+        function launchFireworksToast() {
+            const msg = document.getElementById('toast-message');
+            msg.classList.remove('opacity-0');
+            msg.classList.add('opacity-100');
+
+            // Varias explosiones doradas
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * (fwCanvas.width * 0.8) + (fwCanvas.width * 0.1);
+                    const y = Math.random() * (fwCanvas.height * 0.5) + (fwCanvas.height * 0.1);
+                    createBurst(x, y);
+                }, i * 280);
             }
-            actualizarCartas();
         }
 
-        function anteriorCarta() {
-            if (currentIndex > 0) {
-                currentIndex--;
-            } else {
-                currentIndex = totalCards - 1; // Va al final si está en el inicio
-            }
-            actualizarCartas();
-        }
+        // Inicialización al cargar la página
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            createSnowflakes();
+        });
+
+        window.onload = function () {
+            resizeCanvases();
+            createSnowflakes();
+            drawSnow();
+            animateFireworks();
+        };
     </script>
 </body>
 </html>
+```
